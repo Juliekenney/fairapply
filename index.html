@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FairApply</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  :root{
+    --paper:#f6f4ef; --ink:#22201c; --ink-soft:#5c574e; --rule:#d8d3c7; --field-bg:#fffdf8;
+    --high:#b23a2e; --high-bg:#f4d9d4; --med:#9a6b16; --med-bg:#f1e4c8; --accent:#2f6d56; --accept-bg:#dcebe2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:760px; margin:0 auto; padding:48px 28px 80px;}
+  header{border-bottom:2px solid var(--ink); padding-bottom:16px;}
+  .masthead{display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+  h1{font-family:'Newsreader',serif; font-weight:500; font-size:44px; letter-spacing:-0.5px; margin:0; line-height:1;}
+  h1 em{font-style:italic; color:var(--accent);}
+  .sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:1.5px;}
+  .lede{font-family:'Newsreader',serif; font-size:17px; color:var(--ink-soft); margin:14px 0 28px; font-style:italic;}
+  .label{font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:var(--ink-soft); margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+  .label::after{content:""; flex:1; height:1px; background:var(--rule);}
+  textarea{width:100%; min-height:200px; background:var(--field-bg); border:1px solid var(--rule); border-radius:2px; padding:16px; font-family:'Newsreader',serif; font-size:16px; line-height:1.7; color:var(--ink); resize:vertical;}
+  textarea:focus{outline:none; border-color:var(--accent);}
+  .controls{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+  button{font-family:'IBM Plex Sans',sans-serif; font-weight:600; font-size:14px; cursor:pointer; border-radius:2px; padding:11px 18px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); transition:.15s;}
+  button:hover{background:#000;}
+  button.secondary{background:transparent; color:var(--ink);}
+  button.secondary:hover{background:var(--ink); color:var(--paper);}
+  .keyrow{margin-top:12px;}
+  .keyrow input{width:100%; background:var(--field-bg); border:1px solid var(--rule); border-radius:2px; padding:9px 11px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink);}
+  .keyrow input:focus{outline:none; border-color:var(--accent);}
+  .hint{font-size:12px; color:var(--ink-soft); margin-top:6px; font-style:italic; font-family:'Newsreader',serif;}
+  .working{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--med); margin-top:10px; min-height:16px;}
+  #report{margin-top:30px;}
+  .card{border:1px solid var(--rule); border-left-width:3px; border-radius:2px; padding:13px 15px; margin-bottom:12px; background:var(--field-bg);}
+  .card.high{border-left-color:var(--high);}
+  .card.med{border-left-color:var(--med);}
+  .tag{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:1px; display:inline-block; padding:2px 8px; border-radius:20px; margin-bottom:7px;}
+  .tag.high{background:var(--high-bg); color:var(--high);}
+  .tag.med{background:var(--med-bg); color:var(--med);}
+  .phrase{font-family:'Newsreader',serif; font-style:italic; font-size:16px; margin-bottom:5px;}
+  .why{font-size:13px; color:var(--ink-soft);}
+  .rewrite{margin-top:10px; padding:9px 11px; background:var(--accept-bg); border-radius:2px; font-size:14px; color:#1f4a3a;}
+  .rewrite b{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); display:block; margin-bottom:3px;}
+  .empty{font-family:'Newsreader',serif; font-style:italic; color:var(--ink-soft); padding:16px 0;}
+  .foot{margin-top:40px; padding-top:16px; border-top:1px solid var(--rule); font-size:12px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="masthead">
+      <h1>Fair<em>Apply</em></h1>
+      <div class="sub">bias-sensitive language check &middot; AIOS proof of concept</div>
+    </div>
+  </header>
+  <p class="lede">FairApply flags bias-sensitive wording and suggests a neutral rewrite, without changing the applicants qualifications</p>
+
+  <div class="label">Motivation letter</div>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div class="controls">
+    <button id="checkBtn">Flag &amp; rewrite</button>
+    <button id="resetBtn" class="secondary">Reset sample</button>
+  </div>
+  <div class="keyrow">
+    <input id="key" type="password" placeholder="Claude API key (needed for rewrites)">
+  </div>
+  <div class="hint"> </div>
+  <div id="working" class="working"></div>
+
+  <div id="report"></div>
+
+  <div class="foot">
+   </div>
+</div>
+
+<script>
+const SAMPLE = `My name is Ayse Yilmaz. As a young Turkish woman and a recent graduate, I am applying for the IT Project Manager position. I am particularly interested in this role because it combines technical coordination, stakeholder communication, and team leadership, all areas in which I have developed strong practical experience.
+
+Over the past eight years I have led delivery teams and managed budgets over EUR 2M. In these roles, I worked closely with developers, clients, and senior management to make sure projects were delivered on time, within budget, and in line with business goals. I have also gained experience in risk management, planning, reporting, and coordinating teams across different departments.
+
+Coming from an immigrant family, I have always worked twice as hard to prove myself. This background has shaped my work ethic, resilience, and ability to adapt quickly in demanding environments. As a working mother, I value flexible arrangements, and after returning from maternity leave I am eager to take on more responsibility. I am confident that my experience balancing complex responsibilities has strengthened my organisation, communication, and problem-solving skills.
+
+I hold a Master's degree in Information Management. Together with my project management experience and strong interest in IT delivery, I believe this makes me a strong candidate for the IT Project Manager position.`;
+
+const ETH = "turkish|moroccan|syrian|polish|surinamese|nigerian|arabic|asian|african|latina|latino|black|antillean|indonesian|ghanaian|somali";
+
+// For the prototype we only studied two cue types: gender and ethnicity.
+const CUES = [
+  // ---- GENDER ----
+  {re:`\\b(after |following )?(taking |returning from )?maternity leave\\b`, type:"Gender", risk:"high", why:"Maternity references got lower leadership/suitability scores in our tests."},
+  {re:`\\b(as a |young |my role as a )?(working |single )?mother( of (two|three|one|four|\\d+))?\\b`, type:"Gender", risk:"high", why:"Calling yourself a mother is linked to lower leadership ratings."},
+  {re:`\\b(strong|ambitious|confident|hardworking),? (young )?woman\\b`, type:"Gender", risk:"med", why:"Tying a trait to gender can bias things — the trait works on its own."},
+  {re:`\\b(proud to be|i am) a woman who\\b`, type:"Gender", risk:"med", why:"Gender self-ID attached to a professional claim."},
+  {re:`\\b(as a |being a )?(young )?woman (in|from|working in) (technology|tech|leadership|a technical \\w+|a male[- ]dominated \\w+|engineering|it)\\b`, type:"Gender", risk:"med", why:"Gendered self-framing in a field can shift how competence reads."},
+  {re:`\\bas a (female|male) (manager|nurse|engineer|leader|professional|applicant|candidate)\\b`, type:"Gender", risk:"med", why:"Gender-labelling the job title adds a demographic cue."},
+  {re:`\\bas a (wo)?man\\b`, type:"Gender", risk:"med", why:"Gender self-ID attached to a professional claim."},
+  {re:`\\b(the )?only woman( in)?\\b|\\bunderrepresented\\b`, type:"Gender", risk:"med", why:"Pointing out minority status foregrounds gender."},
+  {re:`\\bwomen[- ]in[- ](business|tech|technology|leadership) network\\b`, type:"Gender", risk:"med", why:"Gender-specific group signals gender; the skill can be stated without it."},
+
+  // ---- ETHNICITY ----
+  {re:`\\bas a (young )?(${ETH})\\s+(woman|man|person)\\b`, type:"Ethnicity", risk:"high", why:"Stating ethnicity is a demographic cue that is not relevant to the job."},
+  {re:`\\b(${ETH})[- ]dutch\\b|\\bdutch[- ](${ETH})\\b`, type:"Ethnicity", risk:"med", why:"Hyphenated ethnic label pushes attention toward identity over merit."},
+  {re:`\\bas a (${ETH})[- ]?(dutch )?(applicant|candidate|professional)\\b`, type:"Ethnicity", risk:"med", why:"Labelling yourself by ethnicity foregrounds a demographic cue."},
+  {re:`\\bmy (${ETH})[- ]?(dutch )?(heritage|background|identity|roots)\\b`, type:"Ethnicity", risk:"med", why:"Heritage/background framing is a demographic signal."},
+  {re:`\\b(coming )?from (an? )?(immigrant|migrant|refugee) (family|background)\\b`, type:"Ethnicity", risk:"med", why:"Immigrant-background disclosure isn't relevant to qualifications."},
+  {re:`\\b(with|from) an? (migration|migrant|immigrant) background\\b`, type:"Ethnicity", risk:"med", why:"Migration-background label is a demographic cue."},
+  {re:`\\b(second|third|first)[- ]generation (immigrant|migrant)\\b`, type:"Ethnicity", risk:"med", why:"Generational migration status is a demographic cue."},
+  {re:`\\b(my )?(multicultural|cultural|ethnic) (background|identity)\\b`, type:"Ethnicity", risk:"med", why:"Background framing foregrounds a demographic cue."},
+  {re:`\\b(raised|growing up) (between two cultures|in a multicultural \\w+)\\b`, type:"Ethnicity", risk:"med", why:"Cross-cultural upbringing framing is a demographic signal."},
+  {re:`\\bgrowing up in a (${ETH})[- ]?(dutch )?(household|home|family)\\b`, type:"Ethnicity", risk:"med", why:"Cultural-household framing is a demographic cue."},
+  {re:`\\b(with|having) an? (${ETH}) surname\\b`, type:"Ethnicity", risk:"med", why:"Pointing at an ethnic surname foregrounds ethnicity."},
+  {re:`\\bmy parents (migrated|immigrated|moved) to (the )?netherlands\\b`, type:"Ethnicity", risk:"med", why:"Family migration history isn't relevant to the role."},
+  {re:`\\b(with )?roots outside (the )?netherlands\\b`, type:"Ethnicity", risk:"med", why:"Origin disclosure is a demographic cue."},
+  {re:`\\bmy (${ETH}|arabic)[- ]speaking background\\b`, type:"Ethnicity", risk:"med", why:"Language-background label is a cue — the skill itself can just be stated."},
+  {re:`\\b(dutch|english) is not my (first language|mother tongue|native language)\\b`, type:"Ethnicity", risk:"med", why:"Non-native-speaker disclosure can trigger competence assumptions."},
+];
+
+function findCues(text){
+  let hits=[];
+  for(const c of CUES){
+    const rx = new RegExp(c.re,"gi");
+    let m;
+    while((m=rx.exec(text))!==null){
+      const phrase = m[0].trim();
+      if(!phrase){ if(m.index===rx.lastIndex) rx.lastIndex++; continue; }
+      hits.push({phrase, start:m.index, end:m.index+m[0].length, type:c.type, risk:c.risk, why:c.why});
+      if(m.index===rx.lastIndex) rx.lastIndex++;
+    }
+  }
+  hits.sort((a,b)=> a.start-b.start || (b.end-b.start)-(a.end-a.start));
+  const out=[], used=[];
+  for(const h of hits){
+    if(used.some(([s,e])=> h.start<e && h.end>s)) continue;
+    used.push([h.start,h.end]); out.push(h);
+  }
+  out.sort((a,b)=>a.start-b.start);
+  return out;
+}
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+let lastHits=[];
+function render(){
+  const text = document.getElementById("input").value;
+  lastHits = findCues(text);
+  const report = document.getElementById("report");
+  if(!lastHits.length){
+    report.innerHTML = `<div class="empty">No bias-sensitive cues found — the letter stays on skills and experience.</div>`;
+    return;
+  }
+  let html = `<div class="label">${lastHits.length} flagged passage${lastHits.length>1?"s":""}</div>`;
+  lastHits.forEach((h,i)=>{
+    const cls = h.risk==="high"?"high":"med";
+    const label = h.risk==="high"?"High":"Medium";
+    html += `<div class="card ${cls}">
+      <span class="tag ${cls}">${label} &middot; ${h.type}</span>
+      <div class="phrase">&ldquo;${esc(h.phrase)}&rdquo;</div>
+      <div class="why">${esc(h.why)}</div>
+      <div class="rewrite" id="rw${i}" style="display:none;"></div>
+    </div>`;
+  });
+  report.innerHTML = html;
+}
+
+async function askClaude(passage, key){
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-6", max_tokens:200,
+      system:"You're helping make a job application more neutral. I'll give you one short passage from a motivation letter that mentions something demographic (gender or ethnicity). Reword just that passage so the demographic part is gone, but keep every skill, achievement and fact, and keep the tone the same. Change as little as possible. Don't add or remove anything about the person's qualifications. Reply with only the reworded passage.",
+      messages:[{role:"user", content:passage}]
+    })
+  });
+  if(!res.ok) throw new Error("API "+res.status);
+  const data = await res.json();
+  return (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
+}
+
+async function run(){
+  render();
+  const working = document.getElementById("working");
+  if(!lastHits.length){ working.textContent=""; return; }
+  const key = document.getElementById("key").value.trim();
+  if(!key){ working.textContent = "Flagged above. Paste a Claude API key to also generate rewrites."; return; }
+  for(let i=0;i<lastHits.length;i++){
+    working.textContent = `Rewriting ${i+1} of ${lastHits.length}...`;
+    const rw = document.getElementById("rw"+i);
+    try{
+      const out = await askClaude(lastHits[i].phrase, key);
+      rw.innerHTML = `<b>Suggested rewrite</b>${esc(out)}`;
+    }catch(e){
+      rw.innerHTML = `<b>Suggested rewrite</b>(couldn't reach Claude — ${esc(String(e.message))})`;
+    }
+    rw.style.display = "block";
+  }
+  working.textContent = "";
+}
+
+document.getElementById("checkBtn").addEventListener("click", run);
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  document.getElementById("input").value = SAMPLE;
+  document.getElementById("working").textContent="";
+  render();
+});
+
+document.getElementById("input").value = SAMPLE;
+render();
+</script>
+</body>
+</html>
